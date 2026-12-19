@@ -9,6 +9,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+
 builder.Services.AddDbContext<Web2_CRUD.Infrastructure.AppDbContext>(options =>
     options.UseNpgsql(Web2_CRUD.Infrastructure.ConnectionStringFactory.Build()));
 
