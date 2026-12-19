@@ -4,8 +4,8 @@ API REST para gerenciamento de Clientes e Pedidos (1 Cliente : N Pedidos), const
 ASP.NET Core 8 + Entity Framework Core (Npgsql/PostgreSQL), seguindo Onion Architecture
 (Domain / Application / Infrastructure / Presentation).
 
-Base URL (dev local): `http://localhost:5080`
-Swagger UI (ambiente Development): `http://localhost:5080/swagger`
+Base URL (dev local): `http://localhost:8080`
+Swagger UI (ambiente Development): `http://localhost:8080/swagger`
 
 Formato de erro padrão (todas as respostas de erro abaixo): `{ "erro": "mensagem" }`
 
@@ -40,7 +40,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X POST http://localhost:5080/api/clientes \
+curl -X POST http://localhost:8080/api/clientes \
   -H "Content-Type: application/json" \
   -d '{"nome":"Fulano","email":"fulano@teste.com"}'
 ```
@@ -59,7 +59,7 @@ Resposta 200 OK:
 
 Exemplo:
 ```bash
-curl http://localhost:5080/api/clientes
+curl http://localhost:8080/api/clientes
 ```
 
 ---
@@ -79,7 +79,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl http://localhost:5080/api/clientes/1
+curl http://localhost:8080/api/clientes/1
 ```
 
 ---
@@ -101,7 +101,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl http://localhost:5080/api/clientes/1/pedidos
+curl http://localhost:8080/api/clientes/1/pedidos
 ```
 
 ---
@@ -124,7 +124,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X PUT http://localhost:5080/api/clientes/1 \
+curl -X PUT http://localhost:8080/api/clientes/1 \
   -H "Content-Type: application/json" \
   -d '{"nome":"Novo Nome"}'
 ```
@@ -156,7 +156,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X DELETE "http://localhost:5080/api/clientes/1?confirmarCascade=true"
+curl -X DELETE "http://localhost:8080/api/clientes/1?confirmarCascade=true"
 ```
 
 ---
@@ -183,7 +183,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X POST http://localhost:5080/api/pedidos \
+curl -X POST http://localhost:8080/api/pedidos \
   -H "Content-Type: application/json" \
   -d '{"clienteId":1,"produto":"Notebook","valor":3500}'
 ```
@@ -202,7 +202,7 @@ Resposta 200 OK:
 
 Exemplo:
 ```bash
-curl http://localhost:5080/api/pedidos
+curl http://localhost:8080/api/pedidos
 ```
 
 ---
@@ -219,7 +219,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl http://localhost:5080/api/pedidos/1
+curl http://localhost:8080/api/pedidos/1
 ```
 
 ---
@@ -243,7 +243,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X PUT http://localhost:5080/api/pedidos/1 \
+curl -X PUT http://localhost:8080/api/pedidos/1 \
   -H "Content-Type: application/json" \
   -d '{"valor":4200.00}'
 ```
@@ -262,7 +262,7 @@ Erros:
 
 Exemplo:
 ```bash
-curl -X DELETE http://localhost:5080/api/pedidos/1
+curl -X DELETE http://localhost:8080/api/pedidos/1
 ```
 
 ---
@@ -271,8 +271,7 @@ curl -X DELETE http://localhost:5080/api/pedidos/1
 
 ```bash
 cp .env.example .env   # preencher POSTGRES_USER/PASSWORD/DB, POSTGRES_PORT=5433
-docker-compose up -d
-dotnet run --project Presentation --urls http://localhost:5080
+docker compose up -d   # sobe postgres + api (container), api em http://localhost:8080
 ```
 
 O schema do banco (tabelas `Cliente`/`Pedido`, FK com `ON DELETE CASCADE`) é criado
