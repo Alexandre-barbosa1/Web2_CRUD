@@ -1,0 +1,6 @@
+@Web2_CRUD.Presentation_HostAddress = http://localhost:5240
+
+GET {{Web2_CRUD.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
