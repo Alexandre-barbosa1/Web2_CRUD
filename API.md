@@ -4,10 +4,32 @@ API REST para gerenciamento de Clientes e Pedidos (1 Cliente : N Pedidos), const
 ASP.NET Core 8 + Entity Framework Core (Npgsql/PostgreSQL), seguindo Onion Architecture
 (Domain / Application / Infrastructure / Presentation).
 
-Base URL (dev local): `http://localhost:8080`
-Swagger UI (ambiente Development): `http://localhost:8080/swagger`
+Base URL (dev local via Docker): `http://localhost:8080`
+Base URL (dev local via `dotnet run`, perfil `http` do launchSettings.json): `http://localhost:5240`
+Swagger UI: só fica disponível quando `ASPNETCORE_ENVIRONMENT=Development`. Isso é
+verdadeiro ao rodar com `dotnet run` (`http://localhost:5240/swagger`), mas o container
+Docker roda em `Production` por padrão — portanto o Swagger NÃO fica acessível em
+`http://localhost:8080/swagger` ao subir via `docker compose`.
 
-Formato de erro padrão (todas as respostas de erro abaixo): `{ "erro": "mensagem" }`
+Formato de erro padrão (respostas de erro geradas pelos services/middleware, catalogadas
+abaixo): `{ "erro": "mensagem" }`
+
+Exceção: quando um campo obrigatório do corpo da requisição (ex.: `nome`, `email`,
+`produto`) vem vazio ou ausente, o `[ApiController]` do ASP.NET Core intercepta a
+requisição antes mesmo de ela chegar ao service, e a resposta 400 vem no formato padrão
+do framework (`ValidationProblemDetails`), não em `{ "erro": "..." }`. Exemplo:
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "Nome": ["The Nome field is required."] }
+}
+```
+Isso ocorre apenas quando o campo está totalmente ausente do JSON ou nulo (model binding
+falha antes da validação de negócio). Campos presentes mas vazios/inválidos (ex.:
+`"email": "semarroba"`) passam pelo model binding e chegam no service, retornando o
+formato `{ "erro": "..." }` normalmente.
 
 Códigos HTTP usados em toda a API:
 - 200 OK — leitura ou atualização bem-sucedida
@@ -35,8 +57,8 @@ Resposta 201 Created:
 ```
 
 Erros:
-- 400 — `nome` vazio/ausente: `{ "erro": "Nome é obrigatório." }`
-- 400 — `email` vazio ou sem '@': `{ "erro": "Email inválido." }`
+- 400 — `nome` ausente/nulo no JSON: `ValidationProblemDetails` (ver seção acima); `nome` presente mas vazio/espaços: `{ "erro": "Nome é obrigatório." }`
+- 400 — `email` ausente/nulo no JSON: `ValidationProblemDetails`; `email` presente mas vazio ou sem '@': `{ "erro": "Email inválido." }`
 
 Exemplo:
 ```bash
@@ -178,8 +200,8 @@ Resposta 201 Created:
 
 Erros:
 - 400 — cliente inexistente: `{ "erro": "Cliente com Id 1 não encontrado." }`
-- 400 — `produto` vazio: `{ "erro": "Produto é obrigatório." }`
-- 400 — `valor` <= 0: `{ "erro": "Valor deve ser maior que zero." }`
+- 400 — `produto` ausente/nulo no JSON: `ValidationProblemDetails` (ver seção acima); `produto` presente mas vazio: `{ "erro": "Produto é obrigatório." }`
+- 400 — `valor` ausente no JSON (assume 0) ou <= 0: `{ "erro": "Valor deve ser maior que zero." }`
 
 Exemplo:
 ```bash
@@ -269,10 +291,19 @@ curl -X DELETE http://localhost:8080/api/pedidos/1
 
 ## Como rodar localmente
 
+Via Docker (recomendado; roda em `Production`, Swagger desabilitado):
 ```bash
-cp .env.example .env   # preencher POSTGRES_USER/PASSWORD/DB, POSTGRES_PORT=5433
+cp .env.example .env   # preencher POSTGRES_USER/PASSWORD/DB, POSTGRES_PORT=5433, VALOR_NAO_EXCLUSAO
 docker compose up -d   # sobe postgres + api (container), api em http://localhost:8080
 ```
+
+Via `dotnet run` (ambiente `Development`, Swagger habilitado, porta definida em
+`Presentation/Properties/launchSettings.json`):
+```bash
+cp .env.example .env   # ConnectionStringFactory lê o .env automaticamente fora do Docker
+cd Presentation && dotnet run   # api em http://localhost:5240, swagger em http://localhost:5240/swagger
+```
+
 
 O schema do banco (tabelas `Cliente`/`Pedido`, FK com `ON DELETE CASCADE`) é criado
 automaticamente no startup da aplicação (`AppDbContext` via `EnsureCreated`).

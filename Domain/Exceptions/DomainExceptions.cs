@@ -1,4 +1,4 @@
-namespace Web2_CRUD.Application.Exceptions;
+namespace Web2_CRUD.Domain.Exceptions;
 
 public class NotFoundException : Exception
 {

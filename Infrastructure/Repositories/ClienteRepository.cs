@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Web2_CRUD.Application.Repositories;
 using Web2_CRUD.Domain.Entities;
-using Web2_CRUD.Domain.Repositories;
 
 namespace Web2_CRUD.Infrastructure.Repositories;
 

@@ -1,7 +1,7 @@
 using Web2_CRUD.Application.DTOs;
-using Web2_CRUD.Application.Exceptions;
+using Web2_CRUD.Application.Repositories;
 using Web2_CRUD.Domain.Entities;
-using Web2_CRUD.Domain.Repositories;
+using Web2_CRUD.Domain.Exceptions;
 
 namespace Web2_CRUD.Application.Services;
 
@@ -22,10 +22,8 @@ public class PedidoService
     {
         if (await _clienteRepo.ReadByIdAsync(dto.ClienteId) is null)
             throw new ArgumentException($"Cliente com Id {dto.ClienteId} não encontrado.");
-        if (string.IsNullOrWhiteSpace(dto.Produto)) throw new ArgumentException("Produto é obrigatório.");
-        if (dto.Valor <= 0) throw new ArgumentException("Valor deve ser maior que zero.");
 
-        var pedido = new Pedido { Produto = dto.Produto.Trim(), Valor = dto.Valor, ClienteId = dto.ClienteId };
+        var pedido = Pedido.Criar(dto.Produto, dto.Valor, dto.ClienteId);
         await _pedidoRepo.CreateAsync(pedido);
         return await BuscarPorIdAsync(pedido.Id);
     }
@@ -52,17 +50,13 @@ public class PedidoService
         var pedido = await _pedidoRepo.ReadByIdAsync(id)
             ?? throw new NotFoundException("Pedido não encontrado.");
 
-        if (!string.IsNullOrWhiteSpace(dto.Produto)) pedido.Produto = dto.Produto.Trim();
-        if (dto.Valor.HasValue)
-        {
-            if (dto.Valor.Value <= 0) throw new ArgumentException("Valor deve ser maior que zero.");
-            pedido.Valor = dto.Valor.Value;
-        }
+        if (!string.IsNullOrWhiteSpace(dto.Produto)) pedido.AtualizarProduto(dto.Produto);
+        if (dto.Valor.HasValue) pedido.AtualizarValor(dto.Valor.Value);
         if (dto.ClienteId.HasValue)
         {
             if (await _clienteRepo.ReadByIdAsync(dto.ClienteId.Value) is null)
                 throw new ArgumentException($"Cliente com Id {dto.ClienteId.Value} não encontrado.");
-            pedido.ClienteId = dto.ClienteId.Value;
+            pedido.AtualizarCliente(dto.ClienteId.Value);
         }
 
         await _pedidoRepo.UpdateAsync(pedido);

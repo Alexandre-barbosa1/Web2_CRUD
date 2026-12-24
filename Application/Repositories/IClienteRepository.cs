@@ -1,6 +1,6 @@
 using Web2_CRUD.Domain.Entities;
 
-namespace Web2_CRUD.Domain.Repositories;
+namespace Web2_CRUD.Application.Repositories;
 
 public interface IClienteRepository
 {

@@ -13,10 +13,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<Web2_CRUD.Infrastructure.AppDbContext>(options =>
     options.UseNpgsql(Web2_CRUD.Infrastructure.ConnectionStringFactory.Build()));
 
-builder.Services.AddScoped<Web2_CRUD.Domain.Repositories.IClienteRepository,
+builder.Services.AddScoped<Web2_CRUD.Application.Repositories.IClienteRepository,
     Web2_CRUD.Infrastructure.Repositories.ClienteRepository>();
-builder.Services.AddScoped<Web2_CRUD.Domain.Repositories.IPedidoRepository,
+builder.Services.AddScoped<Web2_CRUD.Application.Repositories.IPedidoRepository,
     Web2_CRUD.Infrastructure.Repositories.PedidoRepository>();
+builder.Services.AddScoped<Web2_CRUD.Domain.Services.ClienteExclusaoDomainService>();
 builder.Services.AddScoped<Web2_CRUD.Application.Services.ClienteService>();
 builder.Services.AddScoped<Web2_CRUD.Application.Services.PedidoService>();
 
@@ -45,12 +46,12 @@ app.Use(async (context, next) =>
     {
         await next();
     }
-    catch (Web2_CRUD.Application.Exceptions.NotFoundException ex)
+    catch (Web2_CRUD.Domain.Exceptions.NotFoundException ex)
     {
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         await context.Response.WriteAsJsonAsync(new { erro = ex.Message });
     }
-    catch (Web2_CRUD.Application.Exceptions.ConflictException ex)
+    catch (Web2_CRUD.Domain.Exceptions.ConflictException ex)
     {
         context.Response.StatusCode = StatusCodes.Status409Conflict;
         await context.Response.WriteAsJsonAsync(new { erro = ex.Message });

@@ -20,6 +20,7 @@ services:
     restart: unless-stopped
     environment:
       CRUD_CONNECTION_STRING: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      VALOR_NAO_EXCLUSAO: ${VALOR_NAO_EXCLUSAO:-1000000}
     ports:
       - "8080:8080"
     depends_on:
